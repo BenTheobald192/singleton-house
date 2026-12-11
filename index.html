@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CN040 Singleton House 3D Model and Drawing Review</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#e9e8e2; --panel:#f8f7f3; --panel-glass:rgba(248,247,243,.9);
+  --fg:#232325; --muted:#66655f; --line:#cdcbc1; --accent:#5d6142; --on-accent:#f8f7f3; --chip:#ffffff;
+  --s1:#b4401a; --s2:#a26a10; --s3:#6d6c66; --hi:rgba(93,97,66,.12);
+  --display:"Michroma","Eurostile","Segoe UI",sans-serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#1b1b1d; --panel:#242426; --panel-glass:rgba(32,32,34,.88);
+  --fg:#efeee9; --muted:#a5a49c; --line:#3c3c40; --accent:#c3c39f; --on-accent:#1b1b1d; --chip:#2e2e31;
+  --s1:#f08a5d; --s2:#e2b04a; --s3:#a5a49c; --hi:rgba(195,195,159,.14); color-scheme:dark } }
+
+[hidden]{display:none !important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.45;overflow:hidden}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:20px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo{flex:none;width:168px;aspect-ratio:5124/294;background:var(--fg);
+  -webkit-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtAAAAApCAYAAAAcVR5kAAAU00lEQVR42u2de5xcVZHHv/d2zyQBwvJY3mJAMeIDFAkqu8tLkNe6EBEVRYHAsgisgCAoq7J8IGDclWCWDcgiIg+R5blIAEFZwgIJgSBIeIkPHmIgRiAsCWRm+uEfVeczJzf3djoz07nn9FR9Puczk+7OZ26fU6fO71T9qiqZOHFbPEl0NIAqsD9wEPBRYAt9rUxpAq8AjwGzgBuBRfpeqs8dg1SAOrALcKc+d6rvud+fBr4APKHzXtfvX7a4ed4ceBwYp8+VZH7uCDwV6bqga/MZYFdgK6C35Gf7f+BJ4DbgWuD5iPTezesngOuBmr4Wuzh97we21zUJcT2qOucXAVOAgQBs+armdanajztUZ57J2aMxiJv7M4GvZ+a+BvQA/wMcEuB3c89+MHBVZt+6c+op4EOR7l9/vt8JfArYF3gfMF73dplSA14E5gI3ALd7894MBA+0M797Azfr791g9530VTPg2S3KZOCbCoJCk7fp2F+fcSYwHVgeoXFNgbEF730Q+F/gS8BN+tkkoMM5AdYCxrT4bjEa0+2AqcDfB7bZxwIbA7sDpwEXA98GlkV0SamovvQGcDiNNNCI4fv06vz3RLA/xwEb6QX2awrgzgZejtDOo3OenXsHhsZEoN9F+3Zs5OB5I+AbwGHA+gE+57Y6pgAP6h6Y5Tk7m5HM9VjP4dAtkqYeGHKb/BIFbDvqF64HtkhNNTzOC3oOcB8wMeIbTqPgtY0RL/u53veuBPjczczPGAFQXY3oPOAAz8A2AtP7OvDXavTvA7bJRDBi1Xci9UDH9H1iel5f39cFjgMeBj6ur1W7QFcakdjNmJ+9FXjeFZgPnKjg2dn70PCOw2AfBm4BLvRwQGJ2v7y1cV7N1Asl/SMSOmjoe5XAFsk9rwtjDCjYvwd4rypb2gWLk3qHyOlI+GazSA+P0I1pDTgKuBzxfNW899LA9L7i6b2LUmwVIYg2MVkdfa+pw+Q24MAuogGZlAOe90Hok29XXWp69j40vFPxos914FjgOg8HJbas5YG0VBflIoQW0a8ALY3EyPboBtgU+CmwXqQUglaHSE03/FwkhF8L8GITszH9MEKJqHv8/xj0fgDYUo1pb4QeCROTdvW96kUYfwJ8oIucJSZrDu/UgfeozRzjOaSSSJ6/onZ/MnCB7YEwFOpA4EhdmLxkKT+0UeZoeLdFMiH4ASQRYLrnPaeLOJZ1YALwc+ArXljHvDAMKzxWRXj0lYKLV8Ob6zJHnt47ED0J+HKAFJ+iOe/UCPlvx7QnmoHoeyPnwttAokQ/tEicyRAxz6VIkmBeFMPHGGWPOvlcf2f3jwX2i4S62pV2P1XAfLa+kBb8cT+0UeZIvdtiHpioA0cgoe1uu5lVPIA0HUmqGW+UjmHP574KQOsFxjT1vP1ljiK9dyHuU4B19HuEennMfpeRHu3+/ZG0Ry4aQBd5e5NA9D0tANE1pPLDoZFEjEzCsfefBnZWHaoW2PtqIHug4tn3IornNH3eRgQ2pVvsvhu9rlTddjneq6b3x69BwmYLS8z8bCLJJHupt218Tlan+/cxejtLIyeuZ79f6nlnDtV1Oxx4NLBSdzHJ5wtusu5COReYAfyOcqsn7IJUI1g/oxcuirQZQu+ZFWCVArcHZyN0mZGOEDma00yk5KbPB3cXo5nqtezpwNw01DbGmCjj5ucGJCG7t2TdaSKh9Z2Q5K6tc/j97gw6DriiC5OTTDqXCHl8QTUIZ+9fVHv/AFLZi5Irjn1eQX8zQ9FzF4Lt9Wy4O2C7f3+H7f6liNM0z+7/q56JnbD7zaq3OEUA4p/18AlF7lZj/zNgw4zn3P3cT41wX0SlXopuTnmHh6vPuT3wf3qQXOV5xexAWfW8Os/9JG/esqDiHqSGZX8AzzwHuAtJGlw7Y0zd/t3VK3EU4uG1BHiog3/ntZzKAO7354BfmuoXrs1LwCMBPdcc4GokeXrHjB10nv8dgHfo5dbsnsmqehdsqRezrL13uvU4kmu0MJDnno8UdjgZOC8HgLp/H6S4KFS7/3qH7f7rLez+0520+2kLAJEixa9nKnqveuHsdA2PivdzjE7I6Z5HNlt7eEs1rDEnVS1VQJB6VSHI4UWPB64Ezs/QPExWLRsgyadZPXG/n63geUwJOp+n9/OR5JemPlfdy09oINU4Qi4tlXTIflS9n0Xi1rC3Q2sUu/R2aH6GMpfuORYjlLz+jCPEXYB7GGziYYlUJq3sDoiXcmwBza2OVCBbqLaiEgDeqeqYrhfJNONFdVSCSd53MLvPSvXkO2b3U6Q0UBHQvDxDG2hkDuw1Nerez359ppuQroSupFdNR79+drNIAbQ7JF5BQjP3tqBnVLxkg5OAXyiIMl50ewa1p2Ce3GH8sn52oASdz+q9u9T+0QPUjiPXqz83CRxANztsP5pt1o/vxBrRBZ7oRsnD141+1enH1WGSbSLl1nqCmTOTNu39hBz76Hf+nae/92Vsb1n7oOadR1d5GMeNuv7cSM+AUBuVlGn3O7pG1YIEGLcIfybMihYNBjuwFQHFtSLf9GOBXwN7IpysYzMbPnu7qwG7IZzdKQjFJe3CKgGduKzQIvEkFKPkLlDXIC29Bzw9cIm+CyNvaGNikncWLaJ1ZMHEpB1Zq8UZsChg8NlQLFYtwDtbKF7otyVmjZdHa64CQIQKemrACQwmE2arhvwq8u43DYTr+jrCcZ6P1H1cqyCD2HmpN0XCPd9EkoKItPWtSb7eP6ljOBcDE5NYE6lN10064TBJAvXgOvzyBJIA2ch57jeBt2w/lAOgYz2I60hYgy4GE3XPw/xDvRRciRSCz2umUvE22FSEH3g08KqXeGiyevNPoM2PmpkkwsQLlZmYmJiYdA/o/yPSwtsksMOYyGs7VgtG0kUbyHGaHwb+FrjWu/w0CgBWDcnOnYuUkLHuhcX8qKJb/3odrl85lHqXjQz/zf/dwLOJiYkJXduNs2iYGIBmKB7CWsHotlCGA8CvAZ8FTsvUASYnulADJiL1d4/xeLSp3eoB8cwvblEC5xSv4kUInan8zGMTExMTk9FzZtVaDBPCo3CYhEnpSIB/RxqoXIYkERTxol3r2+8jlI4TkQLxo5nS4Xjy/TqHEzLJmS558JNI2bjzkTrCZTaqWaajkaHrGOfNhC73vDXbqLBgYmJiYgDapK2+7lXg50hb0suQah11r8kAme6FDeCfgA8AhwHPjHIQ7eboOmByzkHsDu6DdbxBuQmpbwC/QRqpXI+UXcIaSJiMAlu3UYvPWOUBExMTA9AmDIXS8QekW953gK+yYie9vFJ3H0G6fB2N1NJOI69WwjC9+TcqMN2mYN7cpWR8yc/7V0hr1z2AbyBJpd9CaChWZcVkpJodVAKJargI0buRToTNnPKdAM/b0pmYmGAcaJMhgEDnYT4V+BxS9q6yiu6FGypwnOol0lVHoXcrRegsJ2aS9LIHeRIA/7nhcf7HIqUN5yIRhbp1nzQZprjmEX1e454yRz+wPhJdG8PKJcbcpfGRUeoAMDExwTzQJgy7koTL0L0GKXV3HrCf916S0xykiXgydwa+AjzWouNhN19AKkjd7JOA7zHo3a8GxrVMchJKJgJ3AQcgUQWjc5gMVa+2Afb3bECZfOdxejE8RJ8r2zzKOQ7mAr81vTcxMTEAbcIwM3QrwFN6EJ6FhPiLKB2J/p+PAfchnQ5/rK+PpgPJzc0MpMLJhUgDm2YmaTMkAJ0gHURrSDThBmA7hM5hYMKE1aRKoBfu/QJ1EKQFzVXOs6pCJiYmGIXDZAQpHSlwBuKZXNwGpWM80pTmfK+6Q2WUzVsVuALxyN/qefUrDCZmljnyalZXkZbem+plqYFVJTAZXr35UEatADy76NDdwM0tyniamJiYYB5oE4bQ+rMK3KKA8ArgbwqqdFQ8ju1JwA7A4Uhyzmiq0uE8+AuATyDNZz6JNK55O9JCPSkJ2FQRPmhea+OqvnYk0rr9T22U/jIxoSCJMPQ9WgX+DBxlS2ZiYmIA2qSTh83vkMoN30NoGnlhUb9Kx27AAwrIbveSFJujLCnzQR0gSXvjPGCalLBPdwD+Ddg+s36uUsg6wMcRGk7Fiuub0H0UtR5gCXAg8KxVnzExMTEAbdJJEJ0iGe3HAQ8B/4l4U4sar9QRSsBtSJLhuayY9c4o8eCnXnh4uY4y5Q6k4sAvgc0zQN5dcHZWAG1iMtSay5ToAU9avNeDND06AkmUNvBsYmKCcaCHdwEoGsYFXbFKRwUpCbUb8CSD9IxmTlKR49uegzTt2MDjCY+meat5QLXsMQahZ1zPoNc5Cz7eltOW3MSkXQCbljiSFqD+FeBrCA3NwLPJaN2frfCOiXmgGYqH1YS2E4SqwHyE13sx8BmP/5zmXKxqwKeA9yGen3mIJ6g5SvZAPSD6iqsIsrjFZ8YYgDYZgm1IkAouL5bEg64DE5BmQc2cijP9CAWtf5R3TzUxGpOJAegRe/YvAevmhLMTpCby7y2hKjdRbgnwWeBhYJpHVajkzHEN2BaYDZwAXMKK5a+wS9gab/5iYjLSFWiuU3u6pgGq8ybvA/wsY8tdqc3N1E6dbLbchNHneW7qBfPQAqyzDLjI2tqXA0KTVRzYoSpUBaEYrFvwuQUKoK3MUb4nM0WS0h4FLkXC/0W86AaSSPdfwE7A8cDSiMGc06G1kYoj1YLkwKuRjP+QLmHNNmtFm5jElLh7hwLofTOXeUcpOwap1f5CpLXOkzZodiHbym63Oc2AabZ1xIl1DsVdRC9TAG0OwzUMoPtZuVWqW4BNAmkikZdssm4OT9WvMPGGLW9blI47EW7hZcCeBaXuUo/qcbRu5n9BEuvGRAygNwBmtvjcbIR/GYpRSlfxHGY4TTqZzNdJCkmC1DLfm5UpHHUk8fkMpHxdGmmr9CLwuUXgzqotWtiX5RGtwbIWa7D5alwaytiPmyjW8Z1cDuu8ALxlpqucA/nFFu8f5XFAXVOJsofziH4OWI/BDG33fL362kIDFbRL6fiDHlzf1X8nOV77xAu37qLAe2ykXoimZ/xf1XkY8AxUn/50B1tPILrfAN7T4vssNU+0yQhV41hTA+/SPh/4b/29lpPYfBjw/kgbPT1HPn2lAUwCPqTz0BuIrenx1uCLOXbFRQBeiIDS5/Ts2ZziCS6a8W51IDUCWoOqt0+m6L97vMRB95k/6fll3ucSAPQDnncxu7H3QUqZuc5QIXSo6kfqGp+Vk/zmb5RnDUCzurWPT9WLyestagk73RhHnN5nX15FkvJ8Y+Qbp7OQSEdfAHrfh7RdP6gAQDSB3xiANok8mfFM1XU/2pJ4TpyzIrPp7lx9iPw8E/R7XY40bOoP5Jwd0GebgdSgL7q0zIvA5rg1eBR4s0Uk7xIF0n0BdeOsq87vnrMGDlzP67K8JGKicFyrt5skB1w3gKkKWH+CdKcrk0+8IcKRK+KtOkB9qxoAy9hevVJ3VST5cgHS2vuDnpc6j9KRRHxYO2/6A8DEzGXMdWecpO9fBDxdoi6trQb0eMTr38xZjwShnNil0SRWG1QBngF+oLruh6vdxX0yQjmbE0k5O2dbn0ZquE/KAGlnS9+vIPsHwFzy6QZrEhe8C/E8f7SgpbrDB7MyIDXk5OuXgPuBvTJg1K3B1mrvLwHuZTCiV4ZUgK2QxMHdW6xBAtxgdr+8jfILpOPaTjk3ZLdJ9tQRosci++8a8P0INnWoZXKqwBPA3yFNV44oKHXXLV7OH+uFLPt9Eo8y8R8B6707oF9Qo5+Y3ptE7oU+V8HbOjm5Oak6dT4WEWBw0byZwI9yntvt2Y2R3JLQLgBpTtSygnSqXRBJUqfToQuQjq3NAr73ekgk9tRI1uBBBf1WLIFyKBw1hKbhNnGzIAu07jXYKGvUc5IGyfB5nbewYkCC4XQvXIZEJk7wXuumDeqoK3cp8MyjrKReomqoeu+qqkxDEklS80SYEK8XOkXyV2bk2Bzncd4D2D8iLrSzn1cjPO9qji1NPSdGI4BRKwBuPm/99IicKc7e34I4DfOi04m3BvVA1qBesAZuHU4LvIpL1wPoiirUdAYTB/K601VK7lSVejzVrLIM6LM/pps6NfA8Yt0LL0CiD79vwYuO/bsehyQU5l26UtW5kPV+NlJi0PTepFtsz/lIclSRI2RqhJfFASSit6yAfpIEYGvSjM3Li1JWFLjF2BUyQSpJLW4BoquB4J1qQa6LixRPA+6xzpzlAmh3i/8qcIXXaa4eUbvlHoQ7d4DHHTMvHCNW6u5ehHc4y6uC0uwi3uXjSMg48aIyzcDXxoHnp4BDPJBhem8Su91JgdeAb+dUFnBgYQdP76sR2ZonkO6uyz2HRDMSDy5qc6briA24OY/6cwiXfonqzkBEa+CqQv0IcRZapD2AurJuAQ4HvuN5vfBCGc1ARsNTpNTjce+BJDnG5oVbVYknAil1twj4B8/zk2RAW4jP3q5RqgDXAwcidZ+rXim/0HS/4ZVunI1EBxYZ9zmKvRTyHIUIdC5WsJN6Nr/pfeZM3Qf1iGgEFaRpzF7Abz1b0wjM1vhnrc/jPhU4JWLg5tZgDsKjX6A6FMsauByAKR7WaZpNK8eupRmvVQp8Hcn6vNMDT6lX0LvskXpVIZ4EjkWSAhZGCJ4Tjyrhf78kMK9K3QsrfUuB5sue/mSfPbTmO+0a1Z8COyJNZZYGqvspQqc5WcHzS0bdINtZterNWdWbO3OYxDE/juv/ltqbrI10+/JdwJcja3HvbM39SOL+NG8Ph2Rr/LN2OXAj8BEGewXUIwZubg0eQaqMnMFgh8tQ12AASdrcRfdEas6Btux+0uk/nEXxFYRXcw8Stp8M7Iy0el6nZGC0HOHF/QopVXerGtkkUg/cABKqrGUuM6l6QkOspVlVoPlr4ErgnQVJDLVIjerzwJFIm/ODkcjG1qr7aYl68ipCNbkduAmp1Y2B5xVkie6nAS+CVkPqlS+z6eENnaM+z/a7+VlKmFzoa5CSdtvquqaZ949APNVvRtRIwtmaJUgYfoY6JfZGqv6sj3hFy5z7pWoL71Xw/CgrUmjokiTyN4GzgQsRCug+SEnBDZCGKmVeIpcqsJ8D3IxU28A4zyvJay3sfl8n//BfAFrQ6S3VBKhRAAAAAElFTkSuQmCC) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
+.ttl{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px;border-left:1px solid var(--line);padding-left:20px}
+.ttl h1{margin:0;font-family:var(--display);font-weight:400;font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-wrap:balance}
+.ttl p{margin:0;color:var(--muted);font-size:12.5px}
+.btn{flex:none;border:1px solid var(--line);background:var(--chip);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:500}
+.btn[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+.main{flex:1;min-height:0;display:flex;position:relative}
+.stage{flex:1;min-width:0;position:relative;overflow:hidden;background:#b9cfe0}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+
+.tools{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;z-index:3}
+.tgl{display:flex;background:var(--panel-glass);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.tgl span{padding:6px 10px;color:var(--muted);font-size:12px;border-right:1px solid var(--line);min-width:58px}
+.tgl button{border:0;background:transparent;padding:6px 11px;cursor:pointer;font-size:12.5px}
+.tgl button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+
+.views{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px 12px;pointer-events:none;z-index:3}
+.chips{display:flex;gap:6px;max-width:100%;overflow-x:auto;padding:6px;background:var(--panel-glass);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:4px;pointer-events:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid transparent;background:transparent;border-radius:2px;padding:7px 12px;cursor:pointer;
+  font-family:var(--display);font-size:10px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.chips button:hover{border-color:var(--line)}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.hint{font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);text-align:center}
+
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
+  font-family:var(--display);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  background:rgba(20,20,22,.74);color:#f3f2ec;padding:4px 8px;border-radius:2px;z-index:1}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:2px solid #fff;
+  color:#fff;font-size:11.5px;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2;
+  box-shadow:0 1px 5px rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+.pin.s1{background:#b4401a} .pin.s2{background:#a26a10}
+.pin.on{outline:3px solid #fff;outline-offset:1px;z-index:3}
+
+.sheet{flex:none;width:400px;max-width:100%;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;
+  padding:18px 18px 26px;display:flex;flex-direction:column;gap:16px}
+.sheet h2{margin:0;font-family:var(--display);font-weight:400;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:13px}
+.facts dt{color:var(--muted)} .facts dd{margin:0;font-variant-numeric:tabular-nums}
+.lede{margin:0;font-size:13px;color:var(--muted)}
+.grp{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.grp h3{margin:0 0 2px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;gap:8px;align-items:baseline}
+.grp h3 small{font-weight:500;color:var(--muted);letter-spacing:0;text-transform:none;font-size:12px}
+.g1 h3{color:var(--s1)} .g2 h3{color:var(--s2)} .g3 h3{color:var(--s3)}
+.nt{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;width:100%;text-align:left;border:1px solid transparent;border-radius:3px;
+  background:transparent;padding:8px 8px 9px;cursor:pointer}
+.nt:hover{border-color:var(--line)}
+.nt.on{background:var(--hi);border-color:var(--line)}
+.nt .n{grid-row:1 / span 3;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;
+  color:#fff;font-variant-numeric:tabular-nums;margin-top:1px}
+.g1 .n{background:#b4401a} .g2 .n{background:#a26a10} .g3 .n{background:#77766f}
+.nt b{font-weight:600;font-size:13.5px;text-wrap:pretty}
+.nt p{margin:0;font-size:13px;color:var(--fg);text-wrap:pretty}
+.nt i{font-style:normal;font-size:11.5px;color:var(--muted)}
+.nt.nopin{cursor:default} .nt.nopin:hover{border-color:transparent}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin:0}
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;background:#3b3d44}
+
+@media (max-width:860px){
+  .bar{gap:12px} .logo{width:104px} .ttl{padding-left:12px} .ttl h1{font-size:10.5px} .ttl p{display:none}
+  .sheet{position:absolute;inset:auto 0 0 0;width:auto;max-height:58%;border-left:0;border-top:1px solid var(--line);z-index:5}
+  .hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="logo" role="img" aria-label="Cnstruct"></div>
+    <div class="ttl">
+      <h1>Singleton House, Lot 156</h1>
+      <p>3D model and drawing review. Drawing set revision L, 22 November 2026</p>
+    </div>
+    <button class="btn" id="btn-sheet" aria-expanded="true" aria-controls="sheet">Review notes</button>
+  </header>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="tools">
+        <div class="tgl"><span>Roof</span>
+          <button id="roof-on" aria-pressed="true">On</button><button id="roof-off" aria-pressed="false">Off</button></div>
+        <div class="tgl"><span>Rooms</span>
+          <button id="lbl-on" aria-pressed="false">On</button><button id="lbl-off" aria-pressed="true">Off</button></div>
+        <div class="tgl"><span>Pins</span>
+          <button id="pin-on" aria-pressed="true">On</button><button id="pin-off" aria-pressed="false">Off</button></div>
+        <div class="tgl"><span>Fences</span>
+          <button id="fen-on" aria-pressed="true">On</button><button id="fen-off" aria-pressed="false">Off</button></div>
+      </div>
+      <div class="views">
+        <div class="hint">Drag to look around. Scroll or pinch to zoom. Right-drag or two fingers to move.</div>
+        <div class="chips" id="chips" role="group" aria-label="Views"></div>
+      </div>
+    </div>
+
+    <aside class="sheet" id="sheet">
+      <h2>The house</h2>
+      <dl class="facts">
+        <dt>Drawings</dt><dd>CNSingleton Rev L, A.01 to A.19, 22/11/26</dd>
+        <dt>Lot</dt><dd>12.5 m x 30.0 m, laneway at the garage end</dd>
+        <dt>Dwelling</dt><dd>245 m&sup2;, 3 bed, 2 bath, double garage</dd>
+        <dt>Setbacks</dt><dd>0.5 m lane, 1.0 m and 1.1 m sides, 3.5 m open space</dd>
+        <dt>Roof</dt><dd>Corrugated, 25&deg; hips, gable to the open space</dd>
+        <dt>Ceiling</dt><dd>2757 (32 courses)</dd>
+      </dl>
+      <h2 id="notes-h">Review notes</h2>
+      <p class="lede">Pick a numbered note to fly to that spot in the model. Sheet numbers are in grey under each note.</p>
+      <div id="notes"></div>
+      <p class="note">How the model was built: walls, openings and posts are traced from the A.04 floor plan at true size. Window and door heights follow the A.17 and A.18 schedules. The roof is set out from the A.05 eave lines at 25&deg; with level fascias, so ridge heights can differ slightly from the elevations (see note on the roof). Internal doors are left as open doorways. Joinery, beds and fixtures are simple blocks in the drawn positions. Colours are placeholders: no brick, render, roof or frame colours are given on the drawings. Fences, steps and ground levels at the open space end are indicative only.</p>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const D = {"walls":[[24792,4670,25021,5040],[25021,4670,26272,4901],[26272,4251,26502,4901],[501,6600,590,8751],[590,8662,1001,8751],[1001,8662,1090,11001],[1090,10912,2406,11001],[1090,8660,3471,8751],[3471,8660,3473,11401],[3473,7111,3700,11401],[3700,11170,4296,11401],[3700,8262,4635,8351],[5490,8262,5890,8351],[3700,7111,5890,7202],[5890,7111,5981,8736],[5981,7111,6610,7202],[6610,5910,6701,7202],[6701,6101,10221,6192],[501,1002,590,1601],[590,1002,6610,1091],[6610,1002,6701,5055],[6701,4812,6748,4901],[6748,4812,6771,4901],[6701,1002,6788,1230],[19691,9816,19922,11401],[19922,11170,24792,11401],[24792,9911,25021,11401],[7440,11170,8301,11401],[8301,7291,8390,11401],[8390,11170,12071,11401],[12071,9816,12302,11401],[7626,4812,7647,4901],[7687,1002,7715,1230],[7647,4812,8490,4901],[7715,1002,8500,1230],[8490,4812,8500,4901],[8500,1002,8591,4801],[8500,4710,8591,4901],[8591,4812,9239,4901],[9239,4812,9260,4901],[8591,1002,9832,1230],[23421,11401,23465,11452],[23465,11401,23476,11452],[23476,11401,23522,11452],[23421,12451,23522,12502],[17452,4812,17473,4901],[17473,4810,18120,4901],[18120,1230,18211,4901],[11076,6101,12071,6192],[12071,6101,12302,7407],[12302,6101,13462,6332],[5505,11170,5890,11401],[5890,9636,5981,11401],[5981,11170,6841,11401],[14509,4812,16596,4901],[11432,1002,12090,1230],[10115,4812,12090,4901],[12090,1002,12181,4901],[12181,4812,12253,4901],[12181,1002,12761,1230],[12181,3021,13081,3110],[13009,4812,13081,4901],[13081,3021,13172,4901],[13172,3021,13730,3110],[13172,4812,13754,4901],[13972,1002,14552,1230],[14552,1002,14641,4812],[14641,1002,15290,1230],[24792,6042,25021,7312],[20567,1002,23500,1230],[23500,1002,26272,1230],[26272,1002,26502,1652],[23421,951,23522,1002],[16891,1002,18567,1230],[23421,1,23522,52],[15661,6101,19691,6332],[19691,6101,19922,7407]],"posts":[[3361,10912,3471,11001],[26312,11211,26401,11302],[26312,9062,26401,9153],[26312,6960,26401,7049],[16872,11261,16960,11350],[18281,11261,18370,11350],[16872,8751,16960,8842]],"openings":[{"x0":6789,"x1":7689,"y0":1002,"y1":1231,"sill":0,"head":2140,"kind":"gdoor","tag":"D5"},{"x0":9830,"x1":11432,"y0":1002,"y1":1231,"sill":557,"head":2100,"kind":"win","tag":"W5"},{"x0":12762,"x1":13972,"y0":1002,"y1":1231,"sill":557,"head":2100,"kind":"obs","tag":"W6"},{"x0":15291,"x1":16889,"y0":1002,"y1":1231,"sill":557,"head":2100,"kind":"win","tag":"W5"},{"x0":18568,"x1":20569,"y0":1002,"y1":1231,"sill":900,"head":1580,"kind":"win","tag":"W3"},{"x0":26273,"x1":26502,"y0":1651,"y1":4251,"sill":1000,"head":2100,"kind":"win","tag":"W2"},{"x0":24791,"x1":25021,"y0":5041,"y1":6043,"sill":0,"head":2140,"kind":"door","tag":"D1"},{"x0":24791,"x1":25021,"y0":7313,"y1":9910,"sill":557,"head":2100,"kind":"win","tag":"W1"},{"x0":4295,"x1":5505,"y0":11169,"y1":11402,"sill":557,"head":2100,"kind":"obs","tag":"W6"},{"x0":6842,"x1":7438,"y0":11169,"y1":11402,"sill":0,"head":2143,"kind":"win","tag":"W7"},{"x0":13460,"x1":15662,"y0":6100,"y1":6332,"sill":200,"head":2100,"kind":"win","tag":"W4"},{"x0":12070,"x1":12303,"y0":7408,"y1":9814,"sill":0,"head":2143,"kind":"sld","tag":"D2"},{"x0":19690,"x1":19923,"y0":7408,"y1":9814,"sill":0,"head":2143,"kind":"sld","tag":"D2"},{"x0":503,"x1":591,"y0":1602,"y1":6600,"sill":-86,"head":2114,"kind":"garage","tag":"GD"},{"x0":2408,"x1":3360,"y0":10911,"y1":11000,"sill":-86,"head":2054,"kind":"door","tag":"D6"},{"x0":6609,"x1":6701,"y0":5055,"y1":5909,"sill":0,"head":2040,"kind":"open","tag":"D3"},{"x0":6772,"x1":7625,"y0":4812,"y1":4900,"sill":0,"head":2040,"kind":"open","tag":"D3"},{"x0":9259,"x1":10116,"y0":4812,"y1":4900,"sill":0,"head":2040,"kind":"open","tag":"D3"},{"x0":12254,"x1":13009,"y0":4812,"y1":4900,"sill":0,"head":2040,"kind":"open","tag":"D4"},{"x0":13753,"x1":14508,"y0":4812,"y1":4900,"sill":0,"head":2040,"kind":"open","tag":"D4"},{"x0":16596,"x1":17450,"y0":4812,"y1":4900,"sill":0,"head":2040,"kind":"open","tag":"D3"},{"x0":10222,"x1":11075,"y0":6100,"y1":6191,"sill":0,"head":2040,"kind":"open","tag":"D3"},{"x0":4634,"x1":5491,"y0":8262,"y1":8350,"sill":0,"head":2040,"kind":"open","tag":"D3"},{"x0":5890,"x1":5981,"y0":8735,"y1":9634,"sill":0,"head":2040,"kind":"open","tag":""}],"notes":[{"sev":1,"t":"External wall build-up is described three ways","d":"The A.03 specification says brick veneer: 110 face brick, cavity and a 90 timber stud, about 210 overall. The A.16 bushfire notes say double brick: 90 face brick, 50 cavity, 90 internal brick. The A.04 plan draws the walls 230 thick, and the elevations say brick veneer. One build-up needs to be chosen. It changes the slab edge rebate, the engineering, the energy report and the price.","s":"A.03, A.04, A.06, A.16","pin":[14000,1000,1700]},{"sev":1,"t":"Garage and store walls are drawn 90 thick but shown as face brick","d":"A.04 draws the garage and store room walls as a single 90 leaf. Elevations 1, 3 and 4 show them in face brick. A 90 stud wall cannot carry a brick skin, so either the finish changes or these walls grow to full veneer thickness. The garage sits 500 off the laneway and 1000 off the lot 157 boundary, so any extra thickness comes off the inside (6020 x 7570 as drawn) unless the setbacks move.","s":"A.04, A.06","pin":[503,7700,1600]},{"sev":1,"t":"The bath is drawn two different ways","d":"A.04, A.11 and A.19 show a built-in rectangular bath. The A.09 slab set-out, the A.16 bushfire plan and the site plans show an oval freestanding bath with its waste in a different spot. The slab set-out drives the plumbing pre-lay, so A.09 needs to match the bath that is actually going in.","s":"A.04, A.09, A.11, A.16","pin":[12630,2100,700]},{"sev":1,"t":"Bedroom windows face a 1.0 m side setback","d":"Bed 2, Bed 3 (W5) and the kitchen window W3 look at the lot 157 boundary from 1.0 m. As I read the R-Codes, a wall with major openings (habitable room windows with sills under 1.6 m) needs 1.5 m under the deemed-to-comply path, and the estate LDP in the contract annexures does not vary side setbacks. Worth a call to the planner or certifier before lodging. Options are high sills, fixed obscure glass, or a design-principles application.","s":"A.02, A.04, LDP","pin":[10630,1000,1300]},{"sev":1,"t":"No section, and no site levels","d":"The roof plan carries a section marker A but there is no section sheet. Drawing numbers jump from A.06 to A.09. Nothing shows the slab edge, wall, eave and roof frame together. The only level is FFL 6.0 with no datum, no ground levels and no retaining. The LDP wants the lot at least 0.5 m above the public open space with a limestone retaining wall and steps, so the POS end needs levels.","s":"A.05, A.09, LDP","pin":[28700,11950,100]},{"sev":1,"t":"No roof drainage or stormwater shown","d":"No gutters, downpipes or soakwells appear on any sheet. The courtyard is closed in on three sides and takes water from three roof planes plus its own paving. Its only way out is the 1.1 m strip on the lot 127 side. It needs a drain or soakwell and paving falls drawn before the slab goes down.","s":"A.05, A.09","pin":[14560,9000,100]},{"sev":2,"t":"Window sill and head heights differ between schedule and elevations","d":"W1: 557 sill on the schedule, 516 on elevation 2. W2: 1000 against 1018. W3: 900 against 946. W5 and W6: 557 against 602. Heads land at 2059, 2100, 2118, 2145 and the D2 sliders at 2143. W7 is 2143 high on the schedule and 2100 on the plan. Pick one head line (25 courses is 2143) and set every sill from it. The model uses the schedule figures.","s":"A.06, A.18","pin":[25020,8600,2150]},{"sev":2,"t":"Door schedule counts and sizes","d":"D3 is scheduled as 5 doors; the plan has 6 (laundry, Bed 3, garage, Bed 1, ensuite WC, Bed 2). D5 is 2140 high in the schedule table and 2040 in its own panel. D1, D5 and D6 each say 'hinged (2 off)' against a quantity of 1.","s":"A.03, A.04, A.17","pin":[6650,5480,2100]},{"sev":2,"t":"Both WC doors swing into the compartment","d":"The main WC (D4) and the ensuite WC (D3) open inwards with less than 1.2 m between pan and doorway. The NCC then wants the door to open out, slide, or be removable from outside. Lift-off hinges are the usual fix; add the note to the schedule.","s":"A.04, A.17","pin":[12630,4500,1100]},{"sev":2,"t":"Hot water unit and air conditioner block the 1.0 m side path","d":"The heat pump hot water unit and the ducted outdoor unit both sit in the 1.0 m strip on the lot 157 side. That leaves roughly 400 clear, so there is no walk-through on that side and little room to service either unit.","s":"A.04, A.06","pin":[22000,620,1100]},{"sev":2,"t":"Bushfire (BAL-12.5) notes need tidying","d":"Lot 156 is indicative BAL-12.5 in Annexure F, which matches the sheet. On A.16 the glazing is called 4 mm safety glass in one note and 6 mm toughened in the next. The floor note talks about a base frame, which does not apply to a slab. Nothing covers the garage door. W4 (sill 200) and W7 (floor level) are within 400 of the ground and want checking against AS 3959. The plan on A.16 is also an older layout.","s":"A.16, Annexure F","pin":[14560,6330,1300]},{"sev":2,"t":"Exhaust fans and smoke alarms","d":"The main WC has no window, and the legend has no exhaust fan symbol, so ventilation is not confirmed on paper. One smoke alarm sits over the island next to the cooktop, which invites nuisance trips. The other is at the garage end of the passage, about 9 m from the Bed 2 door.","s":"A.19","pin":[11000,5480,2600]},{"sev":2,"t":"Roof plan and elevations do not fully agree","d":"The highest dimension on the elevations is 4869 over the living room. The hip over Bed 1 and the robe spans about 9.1 m, and at 25 degrees it works out near 5.0 m, with no dimension on it. On the roof plan that ridge sits 4415 from one side and 4714 from the other, so the two faces cannot both be 25 degrees as drawn. The truss supplier should confirm the layout.","s":"A.05, A.06","pin":[8040,7300,5050]},{"sev":2,"t":"Meter box position","d":"The switchboard is drawn on the lot 127 side near the POS end, about 24 m from the laneway. Worth confirming the position against Western Power's meter access rules before the electrician prices it.","s":"A.06, A.19","pin":[24300,11420,1500]},{"sev":2,"t":"Site cover","d":"The drawings give the dwelling as 245 m2 on a 12.5 x 30 m lot (375 m2). If that is the roofed footprint it is about 65 percent cover. The lot coding is not on the drawings, so the open space figure should be checked.","s":"A.02, A.03","pin":null},{"sev":3,"t":"Title block and sheet details","d":"Address reads 156 Scallop Lane; the title is Lot 156, 24 Scallop Lane. Project is spelt Singelton. Project number and the revision table are blank on a Rev L set. A.18 says revision F. A.17 is dated 22/11/266. A.04 says 1:100 in the title block and 1:50 under the plan. A.02 says 1:1000 but is enlarged. A.16 to A.18 have no scale. No north point anywhere.","s":"All sheets","pin":null},{"sev":3,"t":"Site plans show an older floor layout","d":"The floor plan placed on A.01 and A.02 is not the Rev L layout. The laneway setback (0.5 m to the garage) is not dimensioned.","s":"A.01, A.02","pin":null},{"sev":3,"t":"Dimension strings","d":"On A.04 the lowest string reads 5280 where the others give 5330, so that string totals 29,950 instead of 30,000. The slab sheet shows 5310 for the same span and a 1500 verandah against 1480 on the plan.","s":"A.04, A.09","pin":null},{"sev":3,"t":"Smaller items","d":"Ceiling is labelled 2757 and 32 courses; 32 standard courses is about 2743. Kitchen elevation 01 adds to 8076 on an 8060 wall. Spec says 89 studs, the plan dimensions 90. Wind loading cites AS 1170.2-2011 with no AS 4055 N rating for the frame and truss suppliers. No wall insulation value is given. The D2 note 'one with a dog door' does not say which door. 'Venner' should read veneer.","s":"A.03, A.06, A.10, A.17","pin":null}]};
+const stage = document.getElementById('stage');
+const sheet = document.getElementById('sheet');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- notes panel (built first so it shows even if 3D fails) ---------- */
+const GROUPS = [[1,'Sort before pricing or permit'],[2,'Check'],[3,'Drafting tidy-ups']];
+const notesEl = document.getElementById('notes');
+let num = 0; D.notes.forEach(n => { n.no = ++num; });
+notesEl.innerHTML = GROUPS.map(([sev,name]) => {
+  const list = D.notes.filter(n => n.sev === sev);
+  return '<div class="grp g'+sev+'"><h3>'+name+' <small>'+list.length+'</small></h3>' + list.map(n =>
+    '<button class="nt'+(n.pin?'':' nopin')+'" data-no="'+n.no+'"><span class="n">'+n.no+'</span><b>'+esc(n.t)+'</b><p>'+esc(n.d)+'</p><i>'+esc(n.s)+'</i></button>').join('') + '</div>';
+}).join('');
+const btnSheet = document.getElementById('btn-sheet');
+function setSheet(open){ sheet.hidden = !open; btnSheet.setAttribute('aria-expanded', String(open)); resize && resize(); }
+let resize = null;
+btnSheet.addEventListener('click', () => setSheet(sheet.hidden));
+if (window.innerWidth < 860) setSheet(false);
+
+if (!window.THREE || !THREE.OrbitControls) {
+  const d = document.createElement('div'); d.className = 'fail';
+  d.textContent = 'The 3D viewer could not load. Check the connection and reload the page. The review notes are still in the panel.';
+  stage.appendChild(d); return;
+}
+
+/* ---------- renderer, scene, camera ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.82;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfd3e2);
+scene.fog = new THREE.Fog(0xcfdde6, 80, 260);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.2, 600);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI/2 - 0.03; controls.minDistance = 2; controls.maxDistance = 90;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8474, 0.5));
+const sun = new THREE.DirectionalLight(0xfff1d8, 0.85);
+sun.position.set(38, 42, 30); sun.target.position.set(15, 0, 6); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, {left:-26, right:26, top:22, bottom:-22, near:5, far:130}); sun.shadow.camera.updateProjectionMatrix();
+
+/* ---------- helpers. Lot coordinates in mm: x lane -> open space, y lot 157 -> lot 127, z up ---------- */
+const S = 0.001;
+const mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:0.9, metalness:0}, o || {}));
+const M = {
+  brick: mat(0xa08266), render: mat(0xe9e6de), int: mat(0xf5f3ee), slab: mat(0xbdbab2), garage: mat(0xaeaca6),
+  floor: mat(0xc9a67c, {roughness:0.7}), tile: mat(0xd9dcdc, {roughness:0.5}), pave: mat(0x9d9485), sand: mat(0xcdbf9f), lot: mat(0xc2b68f),
+  lawn: mat(0x9db57a), road: mat(0x6f7174), lime: mat(0xe2d3ad), fence: mat(0x7c8380), roof: mat(0x4f555b, {roughness:0.75, metalness:0, side:THREE.DoubleSide, flatShading:true}),
+  trim: mat(0x3a3d40, {roughness:0.6}), frame: mat(0x2d2f31, {roughness:0.5}), timber: mat(0x8a5a36, {roughness:0.6}), alu: mat(0xb9bcbd, {roughness:0.45, metalness:0.4}),
+  gdoor: mat(0xd5d5d0, {roughness:0.6}), joinery: mat(0xe9e4d8, {roughness:0.6}), stone: mat(0xf2f1ec, {roughness:0.35}), white: mat(0xfafafa, {roughness:0.3}),
+  bed: mat(0xdfe3e6), sofa: mat(0x7f8a8c), wood: mat(0xa9825a, {roughness:0.6}), steel: mat(0x9a9fa2, {roughness:0.4, metalness:0.6}),
+  glass: new THREE.MeshStandardMaterial({color:0x9fc4d6, roughness:0.08, metalness:0.1, transparent:true, opacity:0.38}),
+  obs: new THREE.MeshStandardMaterial({color:0xe6eef0, roughness:0.6, transparent:true, opacity:0.8}),
+  panel: new THREE.MeshStandardMaterial({color:0x2d2f31, transparent:true, opacity:0.35, side:THREE.DoubleSide})
+};
+const G = { base:new THREE.Group(), walls:new THREE.Group(), fit:new THREE.Group(), roof:new THREE.Group(), site:new THREE.Group(), fence:new THREE.Group() };
+Object.values(G).forEach(g => scene.add(g));
+function box(x0,y0,x1,y1,z0,z1,m,g,noShadow){
+  const me = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)*S, Math.abs(z1-z0)*S, Math.abs(y1-y0)*S), m);
+  me.position.set((x0+x1)/2*S, (z0+z1)/2*S, (y0+y1)/2*S);
+  if (!noShadow){ me.castShadow = true; me.receiveShadow = true; } else me.receiveShadow = true;
+  (g || G.base).add(me); return me;
+}
+function inPoly(p, x, y){ let c = false; for (let i=0, j=p.length-1; i<p.length; j=i++){ const a=p[i], b=p[j];
+  if ((a[1]>y) !== (b[1]>y) && x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; }
+const HOUSE = [[6701,1002],[26503,1002],[26503,4900],[25021,4900],[25021,11402],[19692,11402],[19692,6332],[12304,6332],[12304,11402],[3473,11402],[3473,7200],[6701,7200]];
+const GAR = [[503,1002],[6701,1002],[6701,7200],[3473,7200],[3473,8752],[503,8752]];
+const inStore = (x,y) => x>1000 && x<3473 && y>8752 && y<11000;
+const inLow = (x,y) => inPoly(GAR,x,y) || inStore(x,y);          // garage and store slab, 86 below the house
+const inAny = (x,y) => inPoly(HOUSE,x,y) || inLow(x,y);
+const CEIL = 2757, LOW = -86;
+const extMat = (cx,cy) => (cx >= 19600 && !(cy < 1300 && cx < 23500)) ? M.render : M.brick;
+
+/* a wall piece: outer skin in brick or render, inner lining white, worked out from which side is outdoors */
+function wallPiece(x0,y0,x1,y1,z0,z1){
+  const w=x1-x0, h=y1-y0, cx=(x0+x1)/2, cy=(y0+y1)/2, t=Math.min(w,h), g=G.walls;
+  const N=!inAny(cx,y0-60), So=!inAny(cx,y1+60), W=!inAny(x0-60,cy), E=!inAny(x1+60,cy), em=extMat(cx,cy);
+  if (t >= 200 && Math.max(w,h) > t*1.3){
+    if (w > h){
+      if (N && !So){ box(x0,y0,x1,y0+110,z0,z1,em,g); box(x0,y0+110,x1,y1,z0,z1,M.int,g); return; }
+      if (So && !N){ box(x0,y1-110,x1,y1,z0,z1,em,g); box(x0,y0,x1,y1-110,z0,z1,M.int,g); return; }
+      box(x0,y0,x1,y1,z0,z1,(N&&So)?em:M.int,g); return;
+    }
+    if (W && !E){ box(x0,y0,x0+110,y1,z0,z1,em,g); box(x0+110,y0,x1,y1,z0,z1,M.int,g); return; }
+    if (E && !W){ box(x1-110,y0,x1,y1,z0,z1,em,g); box(x0,y0,x1-110,y1,z0,z1,M.int,g); return; }
+    box(x0,y0,x1,y1,z0,z1,(W&&E)?em:M.int,g); return;
+  }
+  if (Math.max(w,h) > t*1.3){
+    if (w > h){ if (N || So){ box(x0,y0,x1,y1,z0,z1,em,g); return; }
+      let a = x0, b = x1; if (W && w > 260){ box(x0,y0,x0+230,y1,z0,z1,em,g); a = x0+230; } if (E && w > 260){ box(x1-230,y0,x1,y1,z0,z1,em,g); b = x1-230; }
+      box(a,y0,b,y1,z0,z1,(W||E) && w <= 260 ? em : M.int,g); return; }
+    if (W || E){ box(x0,y0,x1,y1,z0,z1,em,g); return; }
+    let a = y0, b = y1; if (N && h > 260){ box(x0,y0,x1,y0+230,z0,z1,em,g); a = y0+230; } if (So && h > 260){ box(x0,y1-230,x1,y1,z0,z1,em,g); b = y1-230; }
+    box(x0,a,x1,b,z0,z1,(N||So) && h <= 260 ? em : M.int,g); return;
+  }
+  box(x0,y0,x1,y1,z0,z1,(N||So||W||E)?em:M.int,g);
+}
+const topAt = (x,y) => (x < 3473 && y > 8800) ? 2400 : CEIL;   // store room sits under its own low skillion
+const baseAt = (x,y) => (inLow(x,y) || x < 3473 || (x < 6650 && y < 7150)) ? LOW : 0;
+
+/* ---------- walls and posts ---------- */
+D.walls.forEach(r => { const cx=(r[0]+r[2])/2, cy=(r[1]+r[3])/2; wallPiece(r[0],r[1],r[2],r[3], baseAt(cx,cy), topAt(cx,cy)); });
+D.posts.forEach(r => { const cx=(r[0]+r[2])/2, cy=(r[1]+r[3])/2;
+  if (cx > 23300 && cx < 23650 && (cy < 1100 || cy > 11390)) box(r[0],r[1],r[2],r[3],-100,1700,M.fence,G.fence);
+  else if (cx > 26000) box(r[0],r[1],r[2],r[3],LOW,2330,M.int,G.walls);
+  else if (cx > 16000 && cx < 19000) box(r[0],r[1],r[2],r[3],LOW,2500,M.int,G.walls);
+  else wallPiece(r[0],r[1],r[2],r[3], baseAt(cx,cy), topAt(cx,cy));
+});
+
+/* ---------- openings ---------- */
+D.openings.forEach(o => {
+  const alongX = (o.x1-o.x0) > (o.y1-o.y0), cx=(o.x0+o.x1)/2, cy=(o.y0+o.y1)/2;
+  const base = (o.kind === 'garage' || o.tag === 'D6') ? LOW : 0;
+  wallPiece(o.x0,o.y0,o.x1,o.y1,o.head,topAt(cx,cy));
+  if (o.sill > base) wallPiece(o.x0,o.y0,o.x1,o.y1,base,o.sill);
+  const z0 = Math.max(o.sill, base), z1 = o.head;
+  const slab = (t, m, a0, a1, zz0, zz1, g) => alongX ? box(a0, cy-t/2, a1, cy+t/2, zz0, zz1, m, g||G.walls) : box(cx-t/2, a0, cx+t/2, a1, zz0, zz1, m, g||G.walls);
+  const s0 = alongX ? o.x0 : o.y0, s1 = alongX ? o.x1 : o.y1;
+  if (o.kind === 'open') return;
+  if (o.kind === 'door'){ slab(45, o.tag === 'D1' ? M.timber : M.alu, s0+20, s1-20, z0, z1-20); return; }
+  if (o.kind === 'garage'){ slab(50, M.gdoor, s0, s1, z0, z1);
+    for (let i=1;i<6;i++){ const z = z0 + (z1-z0)*i/6; slab(56, M.alu, s0, s1, z-6, z+6); } return; }
+  const gm = o.kind === 'obs' ? M.obs : M.glass;
+  const gl = slab(14, gm, s0+45, s1-45, z0+45, z1-45); gl.castShadow = false;
+  const f = 50, d = 70;
+  slab(d, M.frame, s0, s1, z0, z0+f); slab(d, M.frame, s0, s1, z1-f, z1); slab(d, M.frame, s0, s0+f, z0, z1); slab(d, M.frame, s1-f, s1, z0, z1);
+  const span = s1 - s0;
+  const mull = p => slab(d, M.frame, s0+span*p-22, s0+span*p+22, z0, z1);
+  if (o.tag === 'W1' || o.tag === 'W2'){ mull(0.28); mull(0.72); }
+  else if (o.tag === 'W5' || o.kind === 'sld') mull(0.5);
+});
+
+/* ---------- slabs and floor finishes ---------- */
+[[6701,1002,26503,4900],[6701,4900,25021,6332],[19692,6332,25021,11402],[3473,7200,12304,11402],[6701,6332,12304,7200]]
+  .forEach(r => { box(r[0],r[1],r[2],r[3],-200,-8,M.slab,G.base); box(r[0]+60,r[1]+60,r[2]-60,r[3]-60,-8,0,M.floor,G.base,true); });
+[[503,1002,6701,7200],[503,7200,3473,8752],[1000,8752,3473,11000]].forEach(r => box(r[0],r[1],r[2],r[3],-200,LOW,M.garage,G.base));
+box(16822,6332,19692,11402,-200,LOW,M.slab,G.base);       // alfresco
+box(25021,4900,26503,11402,-200,LOW,M.slab,G.base);       // verandah
+[[6701,1232,8496,4812],[12181,1232,14551,4812],[3698,7200,5889,11176]].forEach(r => box(r[0],r[1],r[2],r[3],0,4,M.tile,G.base,true));
+
+/* ---------- joinery, fixtures and furniture, as blocks in the drawn positions ---------- */
+const F = G.fit;
+// kitchen: bench seat under W3, pantry, fridge, cooktop run, sink run, island and dining table
+box(18222,1232,21236,1832,0,450,M.joinery,F); box(21236,1232,22135,1832,0,2400,M.joinery,F); box(22135,1232,23060,1832,0,2400,M.steel,F);
+box(23060,1232,26276,1832,0,870,M.joinery,F); box(23060,1232,26276,1852,870,900,M.stone,F);
+box(23060,1232,25676,1582,1500,2400,M.joinery,F);
+box(25676,1832,26276,4657,0,870,M.joinery,F); box(25656,1832,26276,4657,870,900,M.stone,F);
+box(23720,1300,24340,1780,900,906,M.frame,F);   // cooktop
+box(25790,2760,26180,3560,896,904,M.steel,F);   // sink
+box(22135,2845,24132,3836,0,870,M.joinery,F); box(22115,2825,24152,3856,870,900,M.stone,F);
+box(19732,2895,22135,3786,710,750,M.wood,F); [[19800,2960],[19800,3660],[22000,2960],[22000,3660]].forEach(p => box(p[0],p[1],p[0]+60,p[1]+60,0,710,M.frame,F));
+// living: sofa, coffee table, low unit on the lot 127 wall
+box(23555,7281,24553,9821,0,420,M.sofa,F); box(24253,7281,24553,9821,420,800,M.sofa,F); box(21186,8145,22692,9143,0,380,M.wood,F);
+box(19925,10583,24797,11170,0,450,M.joinery,F);
+// alfresco table
+box(17462,6985,19053,7976,700,750,M.wood,F); [[17520,7040],[17520,7860],[18940,7040],[18940,7860]].forEach(p => box(p[0],p[1],p[0]+60,p[1]+60,LOW,700,M.frame,F));
+// beds
+[[8585,7765,10592,9550],[10066,2176,12056,3979],[14667,2176,16656,3979]].forEach(r => { box(r[0],r[1],r[2],r[3],0,300,M.wood,F); box(r[0]+30,r[1]+30,r[2]-30,r[3]-30,300,520,M.bed,F); });
+// robes and walk-in robe joinery
+box(8585,1232,9195,4812,0,2400,M.joinery,F); box(17521,1232,18114,4812,0,2400,M.joinery,F);
+box(7695,7281,8305,11176,0,2400,M.joinery,F); box(5978,7281,6578,8700,0,2400,M.joinery,F); box(5978,9660,6578,11176,0,2400,M.joinery,F);
+// laundry bench and linen
+box(7903,1232,8496,3900,0,900,M.joinery,F); box(7903,3900,8496,4812,0,2400,M.joinery,F);
+// bathroom: built-in bath as on A.04, WC, vanity
+box(12269,1355,12989,2896,0,500,M.white,F); box(12437,3260,12818,3980,0,420,M.white,F); box(13176,3300,13709,4680,0,850,M.joinery,F);
+// ensuite: WC, vanity
+box(3843,7493,4520,7959,0,420,M.white,F); box(3717,8365,4292,9864,0,850,M.joinery,F);
+// hot water unit and ducted outdoor unit in the lot 157 side setback
+(function(){ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,1.8,24), M.white); c.position.set(22.82,0.8,0.70); c.castShadow = true; G.site.add(c); })();
+box(21078,560,22052,930,-100,800,M.white,G.site);
+
+/* ---------- roof: 25 degree hips over the A.05 eave outline, level fascias, gable at the open space end ---------- */
+const EAVE = [[503,702],[26803,702],[26803,5200],[25321,5200],[25321,11702],[16572,11702],[16572,6632],[12604,6632],[12604,11702],[3473,11702],[3473,8752],[503,8752]];
+const FAR = 90000, EG = EAVE.map(p => [p[0] === 26803 ? FAR : p[0], p[1]]);   // push the gable edge away so it does not slope
+const TAN = Math.tan(25*Math.PI/180), FAS = 2817;
+function roofH(x,y){ let d = 1e9;
+  for (let i=0;i<EG.length;i++){ const a=EG[i], b=EG[(i+1)%EG.length]; let e;
+    if (a[1] === b[1]){ const lo=Math.min(a[0],b[0]), hi=Math.max(a[0],b[0]); e = Math.max(Math.abs(y-a[1]), lo-x, x-hi, 0); }
+    else { const lo=Math.min(a[1],b[1]), hi=Math.max(a[1],b[1]); e = Math.max(Math.abs(x-a[0]), lo-y, y-hi, 0); }
+    if (e < d) d = e; }
+  return FAS + TAN*d; }
+(function(){
+  const cuts = (pts, step) => { const out=[]; for (let i=0;i<pts.length-1;i++){ const n=Math.ceil((pts[i+1]-pts[i])/step); for (let k=0;k<n;k++) out.push(pts[i]+(pts[i+1]-pts[i])*k/n); } out.push(pts[pts.length-1]); return out; };
+  const xs = cuts([503,3473,12604,16572,25321,26803], 90), ys = cuts([702,5200,6632,8752,11702], 90);
+  const H = xs.map(x => ys.map(y => roofH(x,y))), v = [];
+  const P = (i,j) => v.push(xs[i]*S, H[i][j]*S, ys[j]*S);
+  for (let i=0;i<xs.length-1;i++) for (let j=0;j<ys.length-1;j++){
+    const mx=(xs[i]+xs[i+1])/2, my=(ys[j]+ys[j+1])/2; if (!inPoly(EAVE,mx,my)) continue;
+    const hc = roofH(mx,my), d1 = Math.abs((H[i][j]+H[i+1][j+1])/2-hc), d2 = Math.abs((H[i+1][j]+H[i][j+1])/2-hc);
+    if (d1 <= d2){ P(i,j);P(i,j+1);P(i+1,j+1); P(i,j);P(i+1,j+1);P(i+1,j); } else { P(i,j);P(i,j+1);P(i+1,j); P(i+1,j);P(i,j+1);P(i+1,j+1); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v,3)); geo.computeVertexNormals();
+  const me = new THREE.Mesh(geo, M.roof); me.castShadow = true; me.receiveShadow = true; G.roof.add(me);
+  // fascias
+  const fz0 = FAS-190, fz1 = FAS+12, R = G.roof;
+  box(503,672,26803,702,fz0,fz1,M.trim,R); box(25321,5200,26803,5230,fz0,fz1,M.trim,R); box(25321,5200,25351,11702,fz0,fz1,M.trim,R);
+  box(16572,11702,25351,11732,fz0,fz1,M.trim,R); box(16542,6632,16572,11732,fz0,fz1,M.trim,R); box(12604,6632,16572,6662,fz0,fz1,M.trim,R);
+  box(12604,6632,12634,11732,fz0,fz1,M.trim,R); box(3473,11702,12634,11732,fz0,fz1,M.trim,R); box(473,672,503,8752,fz0,fz1,M.trim,R);
+  // eave lining at ceiling level
+  [[503,702,26803,1002],[25021,4900,26803,5200],[25021,5200,25321,11702],[19692,11402,25021,11702],[12304,6332,19692,6632],[12304,6632,12604,11702],[3473,11402,12304,11702],[16572,6632,19692,11702]]
+    .forEach(r => box(r[0],r[1],r[2],r[3],CEIL,CEIL+10,M.int,R,true));
+  // gable infill on the kitchen end wall
+  const tri = (pts, m) => { const g = new THREE.BufferGeometry(); const a = []; for (let i=1;i<pts.length-1;i++) [pts[0],pts[i],pts[i+1]].forEach(p => a.push(p[0]*S,p[2]*S,p[1]*S));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(a,3)); g.computeVertexNormals(); const q = new THREE.Mesh(g, m); q.castShadow = true; q.receiveShadow = true; R.add(q); return q; };
+  const rs = new THREE.MeshStandardMaterial({color:0xe9e6de, roughness:0.9, side:THREE.DoubleSide});
+  const gx = 26450; tri([[gx,1002,CEIL],[gx,4900,CEIL],[gx,4900,roofH(gx,4900)-15],[gx,2951,roofH(gx,2951)-15],[gx,1002,roofH(gx,1002)-15]], rs);
+  // store room and verandah skillions, 5 degrees
+  const rm = M.roof;
+  tri([[900,8752,2420],[900,11100,2420],[3473,11100,2645],[3473,8752,2645]], rm);
+  const bs = new THREE.MeshStandardMaterial({color:0xa08266, roughness:0.9, side:THREE.DoubleSide});
+  tri([[1000,10990,2400],[3473,10990,2400],[3473,10990,2640],[1000,10990,2425]], bs);
+  tri([[25021,4900,2558],[25021,11702,2558],[26560,11702,2423],[26560,4900,2423]], rm);
+  box(26311,4900,26399,11300,2330,2420,M.int,R);                               // verandah beam
+})();
+// alfresco beams stay when the roof is hidden
+box(16872,6332,16962,11350,2500,CEIL,M.int,G.walls); box(16872,11260,19692,11350,2500,CEIL,M.int,G.walls);
+
+/* ---------- site: indicative ---------- */
+const St = G.site;
+(function(){
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(600,600), M.lawn); pl.rotation.x = -Math.PI/2; pl.position.set(15,-0.6,6); pl.receiveShadow = true; St.add(pl);
+  box(-46000,-60000,30000,72500,-700,-100,M.sand,St,true);                      // the raised lot row
+  box(0,0,30000,12500,-100,-92,M.lot,St,true);                                  // this lot
+  box(-6000,-60000,0,72500,-100,-96,M.road,St,true);                            // laneway
+  box(30000,-60000,30300,72500,-600,-60,M.lime,St);                             // limestone retaining to the open space
+  box(503,11402,26503,12500,-92,-80,M.pave,St,true); box(12304,6332,16822,11402,-92,-80,M.pave,St,true);
+  box(26503,11450,30000,12450,-92,-80,M.pave,St,true);
+  // boundary fences, 1800 high
+  const Fg = G.fence;
+  box(0,-20,30000,20,-100,1700,M.fence,Fg); box(0,12480,30000,12520,-100,1700,M.fence,Fg);
+  box(483,0,523,1002,-100,1700,M.fence,Fg); box(483,8752,523,11500,-100,1700,M.fence,Fg); box(483,11500,523,12480,-100,1700,M.alu,Fg);
+  box(23450,53,23490,953,-100,1700,M.fence,Fg); box(23450,11451,23490,12451,-100,1700,M.alu,Fg);
+  // open space frontage: piers, see-through panels, 1 m entry and steps
+  [[-175,175],[11275,11625],[12325,12675]].forEach(p => box(29975,p[0],30325,p[1],-100,1400,M.lime,St));
+  const pn = box(30130,175,30170,11275,-60,1100,M.panel,St); pn.castShadow = false;
+  for (let i=0;i<4;i++) box(30300+i*300,11625,30600+i*300,12325,-600,-225-i*125,M.lime,St);
+})();
+
+/* ---------- room labels and review pins ---------- */
+const mk = (cls, html) => { const e = document.createElement(cls === 'pin' ? 'button' : 'div'); e.className = cls; e.innerHTML = html; e.hidden = true; stage.appendChild(e); return e; };
+const V = (x,y,z) => new THREE.Vector3(x*S, z*S, y*S);
+const labels = [['Garage',3500,4000],['Store',2200,9900],['Laundry',7300,3000],['Bed 3',10300,3100],['Bath',13400,2200],['Bed 2',15700,3100],
+  ['Kitchen',24400,2400],['Dining',20900,3340],['Living',22000,8700],['Alfresco',18250,9300],['Courtyard',14560,8900],['Bed 1',10000,8700],
+  ['Robe',7000,9200],['Ensuite',4800,9700],['Verandah',25760,8200],['Passage',14500,5480]].map(l => ({el:mk('lbl', l[0]), v:V(l[1],l[2],900)}));
+const pins = D.notes.filter(n => n.pin).map(n => { const el = mk('pin s'+n.sev, String(n.no)); el.setAttribute('aria-label', 'Note '+n.no+': '+n.t);
+  el.addEventListener('click', () => pick(n.no, false)); return {el, n, v:V(n.pin[0],n.pin[1],n.pin[2])}; });
+let showLabels = false, showPins = true;
+const tmp = new THREE.Vector3();
+function place(list, on){ const w = stage.clientWidth, h = stage.clientHeight;
+  list.forEach(l => { if (!on){ l.el.hidden = true; return; } tmp.copy(l.v).project(camera);
+    const vis = tmp.z < 1 && tmp.x > -1.05 && tmp.x < 1.05 && tmp.y > -1.05 && tmp.y < 1.05; l.el.hidden = !vis;
+    if (vis) l.el.style.transform = 'translate(-50%,-50%) translate('+((tmp.x+1)/2*w).toFixed(1)+'px,'+((1-tmp.y)/2*h).toFixed(1)+'px)'; }); }
+
+/* ---------- controls ---------- */
+const setPressed = (a,b,on) => { document.getElementById(a).setAttribute('aria-pressed', String(on)); document.getElementById(b).setAttribute('aria-pressed', String(!on)); };
+function setRoof(on){ G.roof.visible = on; setPressed('roof-on','roof-off',on); }
+function setLabels(on){ showLabels = on; setPressed('lbl-on','lbl-off',on); }
+function setPins(on){ showPins = on; setPressed('pin-on','pin-off',on); }
+function setFence(on){ G.fence.visible = on; setPressed('fen-on','fen-off',on); }
+[['roof-on',()=>setRoof(true)],['roof-off',()=>setRoof(false)],['lbl-on',()=>setLabels(true)],['lbl-off',()=>setLabels(false)],
+ ['pin-on',()=>setPins(true)],['pin-off',()=>setPins(false)],['fen-on',()=>setFence(true)],['fen-off',()=>setFence(false)]].forEach(([id,fn]) => document.getElementById(id).addEventListener('click', fn));
+
+let fly = null;
+function flyTo(pos, tgt, ms){ fly = {p0:camera.position.clone(), t0:controls.target.clone(), p1:new THREE.Vector3(...pos), t1:new THREE.Vector3(...tgt), s:performance.now(), ms:ms||700}; }
+const VIEWS = [
+  {k:'Overview', p:[-9,19,29], t:[14,0.5,6.2], roof:true},
+  {k:'Laneway', p:[-15,5.5,3.5], t:[9,1.6,5.4], roof:true},
+  {k:'Open space', p:[44,6,2], t:[20,1.6,6.6], roof:true},
+  {k:'Lot 157 side', p:[15,8,-24], t:[14.5,1.6,5], roof:true, nofence:true},
+  {k:'Lot 127 side', p:[15,8,36], t:[14.5,1.6,7], roof:true, nofence:true},
+  {k:'Courtyard', p:[15.5,6.5,23], t:[14.8,1.2,7.5], roof:true, nofence:true},
+  {k:'Roof off', p:[31,19,27], t:[14.5,0,6], roof:false, labels:true},
+  {k:'Plan', p:[15,43,6.3], t:[15,0,6.25], roof:false, labels:true}
+];
+const chips = document.getElementById('chips');
+VIEWS.forEach((v,i) => { const b = document.createElement('button'); b.textContent = v.k; b.setAttribute('aria-pressed','false');
+  b.addEventListener('click', () => goView(i)); chips.appendChild(b); });
+function markChip(i){ [...chips.children].forEach((b,k) => b.setAttribute('aria-pressed', String(k === i))); }
+function goView(i, instant){ const v = VIEWS[i]; setRoof(v.roof); setLabels(!!v.labels); setFence(!v.nofence); markChip(i);
+  if (instant){ camera.position.set(...v.p); controls.target.set(...v.t); } else flyTo(v.p, v.t); }
+controls.addEventListener('start', () => { fly = null; markChip(-1); });
+
+function pick(no, fromList){
+  const n = D.notes.find(x => x.no === no); if (!n) return;
+  document.querySelectorAll('.nt').forEach(b => b.classList.toggle('on', Number(b.dataset.no) === no));
+  pins.forEach(p => p.el.classList.toggle('on', p.n.no === no));
+  if (!fromList){ if (sheet.hidden) setSheet(true); const b = document.querySelector('.nt[data-no="'+no+'"]'); if (b) b.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+  if (!n.pin) return;
+  setPins(true); markChip(-1);
+  const inside = inAny(n.pin[0], n.pin[1]) && n.pin[2] < 2700 && n.pin[1] > 1300 && n.pin[1] < 11300 && n.pin[0] > 900 && n.pin[0] < 24700;
+  setRoof(!inside || n.pin[2] > 4000);
+  const tx = n.pin[0]*S, tz = n.pin[1]*S, ty = n.pin[2]*S;
+  let dx = tx-14.5, dz = tz-6.25; if (inside){ dx = 0.35; dz = 1; }
+  if (Math.abs(dx) > Math.abs(dz)*2.2) dz = 0.35*Math.sign(dz || 1)*Math.abs(dx); const L = Math.hypot(dx,dz) || 1; const r = inside ? 9 : 12; if (!inside && (n.pin[1] < 1300 || n.pin[1] > 11300)) setFence(false);
+  flyTo([tx+dx/L*r, ty+(inside?13:5.5), tz+dz/L*r], [tx, Math.min(ty,2.2), tz]);
+}
+notesEl.addEventListener('click', e => { const b = e.target.closest('.nt'); if (b) pick(Number(b.dataset.no), true); });
+
+resize = function(){ const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w < h ? 50 : 35; camera.updateProjectionMatrix(); };
+window.addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+resize(); goView(0, true);
+
+const ease = t => t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+(function loop(){ requestAnimationFrame(loop);
+  if (fly){ const t = Math.min(1, (performance.now()-fly.s)/fly.ms), e = ease(t);
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (t >= 1) fly = null; }
+  controls.update(); renderer.render(scene, camera); place(labels, showLabels); place(pins, showPins);
+})();
+window.__model = {goView, pick, setRoof, setLabels, setPins, setFence, camera, controls};
+})();
+</script>
+</body>
+</html>
