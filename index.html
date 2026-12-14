@@ -139,7 +139,7 @@ button{font:inherit;color:inherit}
       <h2 id="notes-h">Review notes</h2>
       <p class="lede">Pick a numbered note to fly to that spot in the model. Sheet numbers are in grey under each note.</p>
       <div id="notes"></div>
-      <p class="note">How the model was built: walls, openings and posts are traced from the A.04 floor plan at true size. Window and door heights follow the A.17 and A.18 schedules. The roof is set out from the A.05 eave lines at 25&deg; with level fascias, so ridge heights can differ slightly from the elevations (see note on the roof). Internal doors are left as open doorways. Joinery, beds and fixtures are simple blocks in the drawn positions. Colours are placeholders: no brick, render, roof or frame colours are given on the drawings. Fences, steps and ground levels at the open space end are indicative only.</p>
+      <p class="note">How the model was built: walls, openings and posts are traced from the A.04 floor plan at true size. Window and door heights follow the A.17 and A.18 schedules. The roof is set out from the A.05 eave lines at 25&deg; with level fascias, so ridge heights can differ slightly from the elevations (see note on the roof). Internal doors are left as open doorways. Joinery, beds and fixtures are simple blocks in the drawn positions. Face brick is shown as Nubrik Acland Cream with off-white mortar and the window and sliding door frames are white, as selected on 14 December 2026. Render and roof colours are placeholders: none are given on the drawings. Fences, steps and ground levels at the open space end are indicative only.</p>
     </aside>
   </div>
 </div>
@@ -212,11 +212,45 @@ const M = {
   obs: new THREE.MeshStandardMaterial({color:0xe6eef0, roughness:0.6, transparent:true, opacity:0.8}),
   panel: new THREE.MeshStandardMaterial({color:0x2d2f31, transparent:true, opacity:0.35, side:THREE.DoubleSide})
 };
+/* face brick: Nubrik Acland Cream, off-white mortar. 8 bricks x 8 courses per tile, 230 x 76 brick with 10 joints, stretcher bond */
+const BRW = 1920, BRH = 688;
+(function(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#ece7da'; x.fillRect(0,0,1024,512);
+  const cols = ['#c1875a','#ce9667','#c8905e','#d09462','#ce9566','#c98e5b','#d59967','#d19869','#cb9160','#c68b5c'];
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const bw = 128, bh = 64, jx = 5.3, jy = 7.4;
+  for (let r=0;r<8;r++) for (let k=-1;k<8;k++){
+    const x0 = k*bw + (r%2 ? bw/2 : 0) + jx/2, y0 = r*bh + jy/2, w = bw-jx, h = bh-jy;
+    const col = cols[Math.floor(rnd()*cols.length)];
+    [x0, x0+1024].forEach(xx => { x.fillStyle = col; x.fillRect(xx,y0,w,h);
+      x.fillStyle = 'rgba(255,240,215,.10)'; x.fillRect(xx,y0,w,h*0.35);
+      x.fillStyle = 'rgba(120,70,40,.10)'; x.fillRect(xx,y0+h*0.8,w,h*0.2); });
+    for (let i=0;i<5;i++){ x.fillStyle = rnd() > .5 ? 'rgba(150,90,50,.22)' : 'rgba(240,215,180,.22)';
+      const sx = x0 + rnd()*w, sy = y0 + rnd()*h; x.fillRect(sx, sy, 2+rnd()*10, 1.5); x.fillRect(sx+1024, sy, 2+rnd()*10, 1.5); }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  M.brick = new THREE.MeshStandardMaterial({map:t, color:0xffffff, roughness:0.92, metalness:0, side:THREE.DoubleSide});
+  M.wframe = mat(0xf6f6f2, {roughness:0.45});
+})();
+/* brick faces take their texture position from where they sit in the building, so courses line up from wall to wall */
+function brickUV(me){
+  const g = me.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, o = me.position;
+  for (let i=0;i<P.count;i++){
+    const wx = (P.getX(i)+o.x)/S, wy = (P.getY(i)+o.y)/S, wz = (P.getZ(i)+o.z)/S;
+    if (Math.abs(N.getX(i)) > .5) U.setXY(i, wz/BRW, wy/BRH);
+    else if (Math.abs(N.getY(i)) > .5) U.setXY(i, wx/BRW, wz/BRH);
+    else U.setXY(i, wx/BRW, wy/BRH);
+  }
+  U.needsUpdate = true;
+}
 const G = { base:new THREE.Group(), walls:new THREE.Group(), fit:new THREE.Group(), roof:new THREE.Group(), site:new THREE.Group(), fence:new THREE.Group() };
 Object.values(G).forEach(g => scene.add(g));
 function box(x0,y0,x1,y1,z0,z1,m,g,noShadow){
   const me = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)*S, Math.abs(z1-z0)*S, Math.abs(y1-y0)*S), m);
   me.position.set((x0+x1)/2*S, (z0+z1)/2*S, (y0+y1)/2*S);
+  if (m === M.brick) brickUV(me);
   if (!noShadow){ me.castShadow = true; me.receiveShadow = true; } else me.receiveShadow = true;
   (g || G.base).add(me); return me;
 }
@@ -282,9 +316,9 @@ D.openings.forEach(o => {
   const gm = o.kind === 'obs' ? M.obs : M.glass;
   const gl = slab(14, gm, s0+45, s1-45, z0+45, z1-45); gl.castShadow = false;
   const f = 50, d = 70;
-  slab(d, M.frame, s0, s1, z0, z0+f); slab(d, M.frame, s0, s1, z1-f, z1); slab(d, M.frame, s0, s0+f, z0, z1); slab(d, M.frame, s1-f, s1, z0, z1);
+  slab(d, M.wframe, s0, s1, z0, z0+f); slab(d, M.wframe, s0, s1, z1-f, z1); slab(d, M.wframe, s0, s0+f, z0, z1); slab(d, M.wframe, s1-f, s1, z0, z1);
   const span = s1 - s0;
-  const mull = p => slab(d, M.frame, s0+span*p-22, s0+span*p+22, z0, z1);
+  const mull = p => slab(d, M.wframe, s0+span*p-22, s0+span*p+22, z0, z1);
   if (o.tag === 'W1' || o.tag === 'W2'){ mull(0.28); mull(0.72); }
   else if (o.tag === 'W5' || o.kind === 'sld') mull(0.5);
 });
@@ -360,13 +394,15 @@ function roofH(x,y){ let d = 1e9;
     .forEach(r => box(r[0],r[1],r[2],r[3],CEIL,CEIL+10,M.int,R,true));
   // gable infill on the kitchen end wall
   const tri = (pts, m) => { const g = new THREE.BufferGeometry(); const a = []; for (let i=1;i<pts.length-1;i++) [pts[0],pts[i],pts[i+1]].forEach(p => a.push(p[0]*S,p[2]*S,p[1]*S));
-    g.setAttribute('position', new THREE.Float32BufferAttribute(a,3)); g.computeVertexNormals(); const q = new THREE.Mesh(g, m); q.castShadow = true; q.receiveShadow = true; R.add(q); return q; };
+    g.setAttribute('position', new THREE.Float32BufferAttribute(a,3));
+    if (m === M.brick){ const u = []; for (let i=1;i<pts.length-1;i++) [pts[0],pts[i],pts[i+1]].forEach(p => u.push(p[0]/BRW, p[2]/BRH)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u,2)); }
+    g.computeVertexNormals(); const q = new THREE.Mesh(g, m); q.castShadow = true; q.receiveShadow = true; R.add(q); return q; };
   const rs = new THREE.MeshStandardMaterial({color:0xe9e6de, roughness:0.9, side:THREE.DoubleSide});
   const gx = 26450; tri([[gx,1002,CEIL],[gx,4900,CEIL],[gx,4900,roofH(gx,4900)-15],[gx,2951,roofH(gx,2951)-15],[gx,1002,roofH(gx,1002)-15]], rs);
   // store room and verandah skillions, 5 degrees
   const rm = M.roof;
   tri([[900,8752,2420],[900,11100,2420],[3473,11100,2645],[3473,8752,2645]], rm);
-  const bs = new THREE.MeshStandardMaterial({color:0xa08266, roughness:0.9, side:THREE.DoubleSide});
+  const bs = M.brick;
   tri([[1000,10990,2400],[3473,10990,2400],[3473,10990,2640],[1000,10990,2425]], bs);
   tri([[25021,4900,2558],[25021,11702,2558],[26560,11702,2423],[26560,4900,2423]], rm);
   box(26311,4900,26399,11300,2330,2420,M.int,R);                               // verandah beam
