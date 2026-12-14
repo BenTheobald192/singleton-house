@@ -139,7 +139,7 @@ button{font:inherit;color:inherit}
       <h2 id="notes-h">Review notes</h2>
       <p class="lede">Pick a numbered note to fly to that spot in the model. Sheet numbers are in grey under each note.</p>
       <div id="notes"></div>
-      <p class="note">How the model was built: walls, openings and posts are traced from the A.04 floor plan at true size. Window and door heights follow the A.17 and A.18 schedules. The roof is set out from the A.05 eave lines at 25&deg; with level fascias, so ridge heights can differ slightly from the elevations (see note on the roof). Internal doors are left as open doorways. Joinery, beds and fixtures are simple blocks in the drawn positions. Face brick is shown as Nubrik Acland Cream with off-white mortar and the window and sliding door frames are white, as selected on 14 December 2026. Render and roof colours are placeholders: none are given on the drawings. Fences, steps and ground levels at the open space end are indicative only.</p>
+      <p class="note">How the model was built: walls, openings and posts are traced from the A.04 floor plan at true size. Window and door heights follow the A.17 and A.18 schedules. The roof is set out from the A.05 eave lines at 25&deg; with level fascias, so ridge heights can differ slightly from the elevations (see note on the roof). Internal doors are left as open doorways. Joinery, beds and fixtures are simple blocks in the drawn positions. Face brick is shown as Nubrik Acland Cream with off-white mortar and the window and sliding door frames are white, as selected on 14 December 2026. The whole house is shown in face brick, including the walls at the open space end that the elevations draw as render. The roof colour is a placeholder: none is given on the drawings. Fences, steps and ground levels at the open space end are indicative only.</p>
     </aside>
   </div>
 </div>
@@ -262,7 +262,7 @@ const inStore = (x,y) => x>1000 && x<3473 && y>8752 && y<11000;
 const inLow = (x,y) => inPoly(GAR,x,y) || inStore(x,y);          // garage and store slab, 86 below the house
 const inAny = (x,y) => inPoly(HOUSE,x,y) || inLow(x,y);
 const CEIL = 2757, LOW = -86;
-const extMat = (cx,cy) => (cx >= 19600 && !(cy < 1300 && cx < 23500)) ? M.render : M.brick;
+const extMat = (cx,cy) => M.brick;   // whole house in face brick (14 Dec 2026); the drawings show render from x 19600 towards the open space
 
 /* a wall piece: outer skin in brick or render, inner lining white, worked out from which side is outdoors */
 function wallPiece(x0,y0,x1,y1,z0,z1){
@@ -395,9 +395,9 @@ function roofH(x,y){ let d = 1e9;
   // gable infill on the kitchen end wall
   const tri = (pts, m) => { const g = new THREE.BufferGeometry(); const a = []; for (let i=1;i<pts.length-1;i++) [pts[0],pts[i],pts[i+1]].forEach(p => a.push(p[0]*S,p[2]*S,p[1]*S));
     g.setAttribute('position', new THREE.Float32BufferAttribute(a,3));
-    if (m === M.brick){ const u = []; for (let i=1;i<pts.length-1;i++) [pts[0],pts[i],pts[i+1]].forEach(p => u.push(p[0]/BRW, p[2]/BRH)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u,2)); }
+    if (m === M.brick){ const u = []; for (let i=1;i<pts.length-1;i++) [pts[0],pts[i],pts[i+1]].forEach(p => u.push((pts[0][0] === pts[1][0] && pts[0][0] === pts[2][0] ? p[1] : p[0])/BRW, p[2]/BRH)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u,2)); }
     g.computeVertexNormals(); const q = new THREE.Mesh(g, m); q.castShadow = true; q.receiveShadow = true; R.add(q); return q; };
-  const rs = new THREE.MeshStandardMaterial({color:0xe9e6de, roughness:0.9, side:THREE.DoubleSide});
+  const rs = M.brick;
   const gx = 26450; tri([[gx,1002,CEIL],[gx,4900,CEIL],[gx,4900,roofH(gx,4900)-15],[gx,2951,roofH(gx,2951)-15],[gx,1002,roofH(gx,1002)-15]], rs);
   // store room and verandah skillions, 5 degrees
   const rm = M.roof;
